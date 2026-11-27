@@ -186,9 +186,9 @@ describe("arms/version — resolvePiRuntimeVersion", () => {
     // ESM resolution — the package exposes only an `import` condition for "." (a CJS
     // require.resolve of the bare specifier throws "No 'exports' main defined").
     const main = fileURLToPath(import.meta.resolve("@earendil-works/pi-coding-agent"));
-    const pkg = JSON.parse(
-      fs.readFileSync(path.join(path.dirname(main), "..", "package.json"), "utf-8"),
-    ) as { version?: string };
+    const pkg = JSON.parse(fs.readFileSync(path.join(path.dirname(main), "..", "package.json"), "utf-8")) as {
+      version?: string;
+    };
     expect(pkg.version).toBeDefined();
     expect(resolvePiRuntimeVersion()).toBe(pkg.version ?? null);
   });

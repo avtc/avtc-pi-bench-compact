@@ -10,7 +10,7 @@
 // system prompt + maps the captured payload to its own shape; this module owns
 // the run + the StageRunInput literal (single source of truth).
 
-import type { AgentEvent, AgentTool, ThinkingLevel as CoreThinkingLevel } from "@earendil-works/pi-agent-core";
+import type { AgentEvent, ThinkingLevel as CoreThinkingLevel } from "@earendil-works/pi-agent-core";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import {
   NO_EVENT_SINK,
@@ -24,7 +24,7 @@ import {
   toStageReasoning,
 } from "../runtime/agent-loop.js";
 import type { ResolvedBenchModel } from "../runtime/model.js";
-import type { JsonOutputTool } from "../runtime/tools.js";
+import type { AnyTool, JsonOutputTool } from "../runtime/tools.js";
 import { BenchJudgeError } from "./errors.js";
 import { type RateLimitOptions, withRateLimit } from "./rate-limit.js";
 
@@ -55,7 +55,7 @@ export interface StageTransport {
 
 /** The content fields that vary per stage (the "what to run" subset). */
 export interface StageContent {
-  readonly tools: AgentTool[];
+  readonly tools: AnyTool[];
   readonly systemPrompt: string;
   readonly terminalTool: JsonOutputTool;
   readonly label: string;
@@ -87,7 +87,7 @@ export function buildStageDeps(transport: StageTransport, content: StageContent)
 export interface RunJsonToolStageDeps {
   readonly seams: JsonToolStageSeams;
   /** The full tool set for the stage (read-only / read-only+bash / coding + the terminal tool — caller-built). */
-  readonly tools: AgentTool[];
+  readonly tools: AnyTool[];
   /** The stage's system prompt (caller-built). */
   readonly systemPrompt: string;
   /** The terminal JSON-output tool the agent calls once with its structured output. */
@@ -125,7 +125,7 @@ export async function runJsonToolStage(deps: RunJsonToolStageDeps): Promise<unkn
   deps.seams.onModelResolved?.(resolved.model);
   // Auto-append the terminal tool if the caller didn't (R7: source of truth is
   // terminalTool alone; dedup by name so an explicit inclusion isn't duplicated).
-  const stageTools: AgentTool[] = deps.tools.some((t) => t.name === deps.terminalTool.name)
+  const stageTools: AnyTool[] = deps.tools.some((t) => t.name === deps.terminalTool.name)
     ? deps.tools
     : [...deps.tools, deps.terminalTool];
   const runStage = (): Promise<StageRunResult> =>

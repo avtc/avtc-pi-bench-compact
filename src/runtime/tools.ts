@@ -14,11 +14,15 @@
 //    build on: one terminal JSON tool per stage whose captured
 //    value is the stage's structured output.
 
-import type { AgentTool, AgentToolResult } from "@earendil-works/pi-agent-core";
+import type { AgentTool, AgentToolParams, AgentToolResult } from "@earendil-works/pi-agent-core";
 import { createBashTool, createReadOnlyTools } from "@earendil-works/pi-coding-agent";
 import type { TSchema } from "typebox";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
+
+/** A tool of any parameter type — the type of pi's built-in tools as `createReadOnlyTools` returns
+ *  them — so one list can hold the built-ins next to tools of other schemas. */
+export type AnyTool = ReturnType<typeof createReadOnlyTools>[number];
 
 /** Read-only core tools (read/grep/find/ls) bound to a working directory. Used by
  *  the judge agentLoop when it must not mutate files. */
@@ -29,7 +33,7 @@ export function benchReadOnlyTools(cwd: string): AgentTool[] {
 /** Authoring tool set: read-only core tools (read/grep/find/ls) + `bash`
  *  (for JSONL parsing via jq) + the stage's terminal JSON tool is added by the
  *  caller. Used by the manifest-authoring agent on the pre-sliced session JSONL. */
-export function benchAuthoringTools(cwd: string): AgentTool[] {
+export function benchAuthoringTools(cwd: string): AnyTool[] {
   return [...createReadOnlyTools(cwd), createBashTool(cwd)];
 }
 
@@ -65,7 +69,7 @@ export function makeAccumulatingTool<TParameters extends TSchema>(
     parameters: itemSchema,
     async execute(
       _toolCallId: string,
-      params: Record<string, unknown>,
+      params: AgentToolParams<TParameters>,
     ): Promise<AgentToolResult<{ accepted: number; rejected: number }>> {
       if (!Value.Check(itemSchema, params)) {
         return {
@@ -75,7 +79,7 @@ export function makeAccumulatingTool<TParameters extends TSchema>(
           details: { accepted: 0, rejected: 1 },
         };
       }
-      sink(params);
+      sink(params as Record<string, unknown>);
       return {
         content: [{ type: "text", text: `recorded ${name}; keep going` }],
         details: { accepted: 1, rejected: 0 },
@@ -98,7 +102,7 @@ export function makeJsonOutputTool<TParameters extends TSchema>(
     parameters: paramSchema,
     async execute(
       _toolCallId: string,
-      params: Record<string, unknown>,
+      params: AgentToolParams<TParameters>,
     ): Promise<AgentToolResult<{ accepted: number; rejected: number }>> {
       if (!Value.Check(paramSchema, params)) {
         return {

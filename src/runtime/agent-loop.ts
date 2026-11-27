@@ -21,7 +21,6 @@ import type {
   AgentEvent,
   AgentLoopConfig,
   AgentMessage,
-  AgentTool,
   ThinkingLevel as CoreThinkingLevel,
   StreamFn,
 } from "@earendil-works/pi-agent-core";
@@ -31,6 +30,7 @@ import { log } from "../log.js";
 import { pushStageClock } from "../ui/operator-wait.js";
 import { defaultRetryingStreamFn } from "./stage-retry.js";
 import { deltaTextOf, deltaTokens, messageEndUsage } from "./streaming-tokens.js";
+import type { AnyTool } from "./tools.js";
 
 // --- named sentinels (no bare literals at call sites) ----------------------
 
@@ -93,7 +93,7 @@ export interface StageRunResult {
 export interface StageRunInput {
   systemPrompt: string;
   messages: AgentMessage[];
-  tools: AgentTool[];
+  tools: AnyTool[];
   model: Model<Api>;
   apiKey: string | undefined;
   signal: AbortSignal;

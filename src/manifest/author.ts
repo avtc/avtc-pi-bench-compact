@@ -15,7 +15,7 @@ import { Value } from "typebox/value";
 import type { RateLimitOptions } from "../judge/rate-limit.js";
 import { type JsonToolStageSeams, runJsonToolStage } from "../judge/stage-runner.js";
 import { log } from "../log.js";
-import { benchAuthoringTools, type JsonOutputTool, makeAccumulatingTool } from "../runtime/tools.js";
+import { type AnyTool, benchAuthoringTools, type JsonOutputTool, makeAccumulatingTool } from "../runtime/tools.js";
 import { AUTHORING_SYSTEM_PROMPT } from "./prompt.js";
 import {
   ABSTENTION_ITEM_SCHEMA,
@@ -378,7 +378,7 @@ export function buildAuthoringTools(
   cwd: string,
   onAdd: (counts: ConditionCounts) => void,
   validate: ManifestProbeValidateFn | null,
-): { tools: AgentTool[]; finalizeManifest: JsonOutputTool; acc: AuthorAccumulators } {
+): { tools: AnyTool[]; finalizeManifest: JsonOutputTool; acc: AuthorAccumulators } {
   const acc: AuthorAccumulators = {
     recallFacts: [],
     doneOps: [],
@@ -490,7 +490,7 @@ export function buildAuthoringTools(
     },
   };
   const finalizeManifest = makeGuardedFinalizeManifest(acc);
-  const tools: AgentTool[] = [
+  const tools: AnyTool[] = [
     ...benchAuthoringTools(cwd),
     makeAccumulatingTool(
       "add_recall_fact",

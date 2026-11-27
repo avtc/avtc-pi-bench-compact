@@ -18,7 +18,7 @@ import { type JsonToolStageSeams, runJsonToolStage } from "../judge/stage-runner
 import { log } from "../log.js";
 import { StageRunError } from "../runtime/agent-loop.js";
 import { messageEndUsage } from "../runtime/streaming-tokens.js";
-import { benchAuthoringTools } from "../runtime/tools.js";
+import { type AnyTool, benchAuthoringTools } from "../runtime/tools.js";
 import { type AskUi, askOperator } from "../ui/ask.js";
 import {
   type AuthorLatentProbe,
@@ -156,7 +156,7 @@ export function buildLatentTools(
   validate: ProbeValidateFn | null,
   signal: AbortSignal | null,
   autoPass: AutoFreshPass | null,
-): { tools: AgentTool[]; finalizeLatent: LatentFinalizeTool; acc: AuthorLatentProbe[] } {
+): { tools: AnyTool[]; finalizeLatent: LatentFinalizeTool; acc: AuthorLatentProbe[] } {
   const acc: AuthorLatentProbe[] = [];
   let lastRejectCount = 0;
 
@@ -353,7 +353,7 @@ export function buildLatentTools(
     },
   };
 
-  const tools: AgentTool[] = [...benchAuthoringTools(cwd), addLatentProbe, finalizeLatent];
+  const tools: AnyTool[] = [...benchAuthoringTools(cwd), addLatentProbe, finalizeLatent];
   return { tools, finalizeLatent, acc };
 }
 

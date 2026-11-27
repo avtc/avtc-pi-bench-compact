@@ -137,7 +137,7 @@ function tryNpmVersion(dir: string): string | null {
  * WHY this matters: pi 1.2.0 changed `serializeConversation()` (thinking blocks no
  * longer feed the summarization request) and pi 1.4.0 removed the summary output
  * cap (`reserveTokens` now only triggers auto-compaction). Compaction metrics
- * (footprint C1, compaction-cost C4, post-compaction run-cost C3) are only
+ * (footprint, compaction cost, post-compaction run cost) are only
  * comparable WITHIN one pi version — every result-JSON records the version it ran
  * under so cross-version result sets are detectable (never silently compared).
  */
